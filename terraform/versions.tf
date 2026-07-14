@@ -12,10 +12,4 @@ terraform {
     }
   }
 
-  # Remote state is strongly recommended once you're past solo/dev use.
-  # Kept commented so `terraform init` still works out of the box locally.
-  # Bucket/prefix are supplied at init-time (see scripts/deploy.sh), so the
-  # same code works for both dev and prod without editing this file.
-  #
-  # backend "gcs" {}
 }

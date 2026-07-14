@@ -1,6 +1,6 @@
 variable "project_id" {
   type        = string
-  description = "The GCP Project ID where resources will be deployed"
+  description = "The GCP Project ID "
 
   validation {
     condition     = length(var.project_id) > 0
@@ -11,7 +11,7 @@ variable "project_id" {
 variable "region" {
   type        = string
   default     = "europe-west1"
-  description = "The target GCP region for regional resources"
+  description = "The target region"
 }
 
 variable "env" {
@@ -26,7 +26,7 @@ variable "env" {
 
 variable "secret_id" {
   type        = string
-  description = "The Secret Manager secret ID that will hold the Tomorrow.io API key"
+  description = "The Secret Manager Tomorrow.io API key"
 
   validation {
     condition     = length(var.secret_id) > 0
@@ -37,19 +37,11 @@ variable "secret_id" {
 variable "manage_secret" {
   type        = bool
   default     = true
-  description = <<-EOT
-    If true, Terraform creates the Secret Manager secret CONTAINER (metadata only).
-    If false, Terraform assumes a secret with id `secret_id` already exists and
-    only manages IAM access to it.
-    In both cases the secret VALUE (the API key) is never set via Terraform -
-    it is pushed separately with scripts/set-secret.sh so it never ends up in
-    .tf files, plan output, or state history reviewed in code.
-  EOT
 }
 
 variable "weather_location" {
   type        = string
-  description = "The location to fetch weather for (e.g. 'Amsterdam')"
+  description = "The location to fetch weather for"
 
   validation {
     condition     = length(var.weather_location) > 0
@@ -60,5 +52,5 @@ variable "weather_location" {
 variable "labels" {
   type        = map(string)
   default     = {}
-  description = "Extra labels merged into every resource that supports labels (in addition to env/owner)."
+  description = "Extra labels"
 }

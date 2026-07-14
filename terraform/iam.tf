@@ -1,7 +1,4 @@
-# All IAM bindings live here, grouped by service account, so the
-# least-privilege footprint of each SA can be reviewed in one place.
-
-# --- function_sa: only what the ingestion function needs -------------------
+# function_sa
 resource "google_storage_bucket_iam_member" "cf_gcs_writer" {
   bucket = google_storage_bucket.weather_bucket.name
   role   = "roles/storage.objectCreator"
@@ -14,7 +11,7 @@ resource "google_secret_manager_secret_iam_member" "cf_secret_accessor" {
   member    = "serviceAccount:${google_service_account.function_sa.email}"
 }
 
-# --- airflow_sa: read bronze/write silver + load into BigQuery -------------
+# airflow_sa
 resource "google_storage_bucket_iam_member" "airflow_gcs_viewer" {
   bucket = google_storage_bucket.weather_bucket.name
   role   = "roles/storage.objectViewer"
@@ -39,7 +36,7 @@ resource "google_project_iam_member" "airflow_bq_job_user" {
   member  = "serviceAccount:${google_service_account.airflow_sa.email}"
 }
 
-# --- scheduler_sa: only invoke the one Cloud Run service --------------------
+# scheduler_sa
 resource "google_cloud_run_service_iam_member" "scheduler_invoker" {
   location = google_cloudfunctions2_function.weather_ingest.location
   service  = google_cloudfunctions2_function.weather_ingest.name
