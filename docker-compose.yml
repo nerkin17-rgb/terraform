@@ -1,0 +1,58 @@
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.9.3-python3.10
+  env_file:
+    - .env
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW_DB_CONN}
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__API__AUTH_BACKENDS: "airflow.api.auth.backend.basic_auth"
+    GOOGLE_APPLICATION_CREDENTIALS: "/home/airflow/.config/gcloud/application_default_credentials.json"
+    GOOGLE_CLOUD_PROJECT: ${PROJECT_ID}
+    AIRFLOW_VAR_GCP_PROJECT_ID: ${PROJECT_ID}
+    AIRFLOW_VAR_WEATHER_BUCKET_NAME: ${BUCKET_NAME}
+    AIRFLOW_VAR_BQ_DATASET_NAME: ${DATASET_NAME}
+    AIRFLOW_VAR_BQ_GOLD_TABLE_NAME: ${TABLE_NAME}
+    AIRFLOW_VAR_WEATHER_LOCATION: ${LOCATION}
+    _PIP_ADDITIONAL_REQUIREMENTS: "apache-airflow-providers-google==10.20.0 pandas"
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    - ${GCP_CREDENTIALS_PATH}:/home/airflow/.config/gcloud/application_default_credentials.json:ro
+  user: "${AIRFLOW_UID:-50000}:0"
+  depends_on:
+    - postgres
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db init
+        airflow users create --username admin --password admin \
+          --firstname Admin --lastname User --role Admin --email admin@example.com
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8085:8080"
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+
+volumes:
+  postgres_data:
